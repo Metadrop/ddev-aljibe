@@ -129,7 +129,7 @@ fi
 
 # Route Playwright tests to their own SQLite site. Appended so it comes after
 # DDEV's settings.ddev.php include, which would override its database settings.
-if [ -f "tests/playwright/package.json" ]; then
+if grep -qs '"@lullabot/playwright-drupal"' tests/playwright/package.json; then
   SETTINGS_FILE_NAME="${DDEV_DOCROOT}/${SITE_PATH}/settings.php"
   grep -qF 'settings.playwright.php' "$SETTINGS_FILE_NAME" || cat >> "$SETTINGS_FILE_NAME" <<'PHP'
 

@@ -121,7 +121,7 @@ The `site-install` command:
 - Sources `site-profiles` file to determine Drupal profile
 - Creates secondary databases for multisite automatically
 - Handles Redis and settings.local.php configuration
-- Includes the Playwright settings in settings.php when `tests/playwright/package.json` exists
+- Includes the Playwright settings in settings.php when `tests/playwright/package.json` depends on `@lullabot/playwright-drupal`
 - Supports hooks: `pre_site_install`, `post_site_install`, `pre_site_install_config`, `post_site_install_config`, `pre_site_install_db`, `post_site_install_db`
 
 ### Testing Commands (in generated projects)

@@ -219,7 +219,7 @@ install_default_site_stub() {
 @test "site-install includes the Playwright settings once, after the DDEV ones" {
   install_default_site_stub
   mkdir -p tests/playwright
-  echo "{}" > tests/playwright/package.json
+  echo '{"devDependencies": {"@lullabot/playwright-drupal": "~2.2.0"}}' > tests/playwright/package.json
 
   run "${SITE_INSTALL_CMD}"
   assert_success
@@ -235,6 +235,18 @@ install_default_site_stub() {
 
 @test "site-install leaves settings.php alone without a Playwright suite" {
   install_default_site_stub
+  cp web/sites/default/settings.php settings.php.orig
+
+  run "${SITE_INSTALL_CMD}"
+  assert_success
+  run diff settings.php.orig web/sites/default/settings.php
+  assert_success
+}
+
+@test "site-install leaves settings.php alone with a Playwright suite without playwright-drupal" {
+  install_default_site_stub
+  mkdir -p tests/playwright
+  echo '{"devDependencies": {"@playwright/test": "~1.65.1"}}' > tests/playwright/package.json
   cp web/sites/default/settings.php settings.php.orig
 
   run "${SITE_INSTALL_CMD}"
