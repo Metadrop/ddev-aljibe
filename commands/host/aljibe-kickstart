@@ -57,6 +57,8 @@ if [[ ! "$CONFIRMATION" =~ ^[Nn] ]]; then
     else
       ddev config --project-type=drupal10 --docroot=web
     fi
+    # ddev-playwright looks for the suite in test/playwright by default.
+    (cd "${DDEV_APPROOT}" && ddev dotenv set .ddev/.env --playwright-test-dir=tests/playwright)
     echo "Kickstart files have been copied. Make sure yout .gitignore file ignores .ddev/kickstart directory."
 else
     echo "Kickstart operation cancelled."
