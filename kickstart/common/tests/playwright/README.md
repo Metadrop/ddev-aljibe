@@ -61,9 +61,17 @@ Do **not** pass `--reporter=...`: it overrides the reporters of
 ## Per-test Drupal sites (local)
 
 Every `local` test gets its own Drupal site, so it can create, edit or delete
-anything without touching the DDEV database or other workers. The site is
-checked before the test runs, so anonymous users must be able to open its home
-page.
+anything without touching the DDEV database or other workers.
+
+The `local` project needs a home page that returns 200 to anonymous users:
+`@lullabot/playwright-drupal` checks `/` before every local test. Minimal meets
+this (its home page is the login form). Standard on Drupal 11.5 does not,
+because its home page is `/admin/welcome`, which only administrators can see.
+Point it to a public page, for example:
+
+```bash
+ddev drush cset -y system.site page.front /user/login
+```
 
 1. **Template.** `drupal-setup` runs `task playwright:install` when
    `/tmp/sqlite/.ht.sqlite` is missing. The `playwright:install:hook` task of

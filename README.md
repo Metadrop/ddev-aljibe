@@ -190,7 +190,11 @@ To run the `pro` tests against another site, pass `BASE_URL` inside the web cont
 ddev exec -d /var/www/html/tests/playwright 'BASE_URL=https://example.com npx playwright test --project=pro'
 ```
 
-The `local` environment needs a home page that anonymous users can open, as every test site is checked before its test runs.
+The `local` project needs a home page that returns 200 to anonymous users: `@lullabot/playwright-drupal` checks `/` before every local test. Minimal meets this (its home page is the login form). Standard on Drupal 11.5 does not, because its home page is `/admin/welcome`, which only administrators can see. Point it to a public page, for example:
+
+```bash
+ddev drush cset -y system.site page.front /user/login
+```
 
 Every run writes a JUnit report to `tests/playwright/test-results/junit/results.xml` and an HTML report that `ddev playwright show-report` serves.
 
