@@ -327,7 +327,8 @@ When fixing a bug in a command, add a unit test that fails without the fix and p
   - Creates aljibe.yaml from example if not exists
   - Optionally installs ddev-aljibe-assistant
 - `scripts/aljibe-install-dependencies.sh` - Dependency add-on management
-  - Installs core add-ons: adminer, mkdocs, backstopjs, selenium, pa11y, unlighthouse, newman, playwright
+  - Installs core add-ons: adminer, mkdocs, backstopjs, selenium, pa11y, unlighthouse, newman
+  - Updates playwright, only when already installed
   - Installs redis if memcached not present
   - On updates, only reinstalls already-installed add-ons
 - `site-profiles` - Drupal profile selection for site installations
