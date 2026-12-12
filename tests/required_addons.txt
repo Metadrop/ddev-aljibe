@@ -5,6 +5,7 @@ adminer           # Adminer database management tool
 aljibe            # Main add-on
 aljibe-assistant  # Aljibe Assistant for guided setup and configuration
 backstopjs        # BackstopJS visual regression testing tool
+ddev-playwright   # Playwright end-to-end tests
 mkdocs            # MkDocs documentation
 newman            # Newman Postman collection runner
 pa11y             # Pa11y accessibility testing tool
