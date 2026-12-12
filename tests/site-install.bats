@@ -204,3 +204,41 @@ STUB
   run ls -A "${STUB_DIR}/my tmp"
   assert_output ""
 }
+
+# Fake ddev for a full config install of the default site, with a settings.php
+# that already has the include DDEV appends.
+install_default_site_stub() {
+  printf '%s\n' '#!/bin/bash' \
+    'echo "$*" >> "${DDEV_CALLS_LOG}"' \
+    '[ "$*" = "drush @self status --field=site" ] && echo "sites/default"' \
+    'exit 0' > "${STUB_DIR}/ddev"
+  mkdir -p web/sites/default
+  printf '%s\n' '<?php' "include __DIR__ . '/settings.ddev.php';" > web/sites/default/settings.php
+}
+
+@test "site-install includes the Playwright settings once, after the DDEV ones" {
+  install_default_site_stub
+  mkdir -p tests/playwright
+  echo "{}" > tests/playwright/package.json
+
+  run "${SITE_INSTALL_CMD}"
+  assert_success
+  run "${SITE_INSTALL_CMD}"
+  assert_success
+
+  run grep -c 'include $playwright_settings;' web/sites/default/settings.php
+  assert_output "1"
+  run grep -E 'settings\.ddev\.php|include \$playwright_settings;' web/sites/default/settings.php
+  assert_line --index 0 --partial "settings.ddev.php"
+  assert_line --index 1 --partial 'include $playwright_settings;'
+}
+
+@test "site-install leaves settings.php alone without a Playwright suite" {
+  install_default_site_stub
+  cp web/sites/default/settings.php settings.php.orig
+
+  run "${SITE_INSTALL_CMD}"
+  assert_success
+  run diff settings.php.orig web/sites/default/settings.php
+  assert_success
+}
