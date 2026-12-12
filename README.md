@@ -16,6 +16,7 @@ Aljibe extends DDEV by adding containers, configuration, and commands to make th
 - Static code analysis run manually and on each Git commit ([PHPStan](https://phpstan.org/), [PHP_CodeSniffer](https://github.com/PHPCSStandards/PHP_CodeSniffer/wiki), [PHPMD](https://phpmd.org/) and multiple linters)
 - PHPUnit already configured
 - [Behat](https://docs.behat.org/en/latest/) testing (BDD and Acceptance testing) ready to use
+- End-to-end testing with [Playwright](https://playwright.dev/)
 - Visual regression testing with [BackstopJS](https://github.com/Metadrop/ddev-backstopjs)
 - Accessibility testing with [Pa11y](https://github.com/Metadrop/ddev-pa11y)
 - API and HTTP testing with Newman and Postman collections
@@ -156,6 +157,46 @@ Note that the `behat` command already includes the path to the configuration fil
 Behat contexts are PHP classes that define the steps used in Behat features. Aljibe provides several additional contexts out of the box to facilitate testing common Drupal functionalities. Please check [nuvoleweb/drupal-behat](https://github.com/nuvoleweb/drupal-behat) and [metadrop/behat-contexts](https://github.com/Metadrop/behat-contexts) for more information about the provided contexts and how to use them.
 
 
+### End-to-end testing with Playwright
+
+New projects include a [Playwright](https://playwright.dev/) suite in `tests/playwright`, powered by [@lullabot/playwright-drupal](https://github.com/Lullabot/playwright-drupal). It has two environments:
+
+   - `local`: runs against the DDEV site. Every test gets its own SQLite copy of the site, so it can change anything without touching the DDEV database.
+   - `pro`: smoke tests against the production site. Set its URL with `BASE_URL`, or edit the default in `tests/playwright/playwright.config.ts`.
+
+It needs the [Lullabot/ddev-playwright](https://github.com/Lullabot/ddev-playwright) add-on, installed by the Aljibe assistant when you select Playwright.
+
+#### Running Playwright
+
+Build the web image with the browsers (only once) and install the site:
+
+```bash
+ddev install-playwright
+ddev drush cex -y
+ddev setup --no-themes
+```
+
+Then run the tests:
+
+```bash
+ddev playwright test --project=local
+ddev playwright test --project=pro
+ddev playwright show-report
+```
+
+To run the `pro` tests against another site, pass `BASE_URL` inside the web container, as DDEV does not forward host variables to `ddev playwright`:
+
+```bash
+ddev exec -d /var/www/html/tests/playwright 'BASE_URL=https://example.com npx playwright test --project=pro'
+```
+
+The `local` environment needs a home page that anonymous users can open, as every test site is checked before its test runs.
+
+Every run writes a JUnit report to `tests/playwright/test-results/junit/results.xml` and an HTML report that `ddev playwright show-report` serves.
+
+See `tests/playwright/README.md` in your project for how the per-test sites work and the conventions of the suite.
+
+
 ###  Visual regression testing with BackstopJS
 
 [BackstopJS](https://garris.github.io/BackstopJS/) is a tool for visual regression testing. Aljibe includes BackstopJS integration to help you catch visual changes in your Drupal site.
@@ -251,7 +292,7 @@ This feature is provided by a separate [DDEV add-on](https://addons.ddev.com/add
 
 Smoke tests are a set of basic tests that verify the critical functionality of a website.
 
-Aljibe allows you to run smoke tests against production environments using the provided testing tools: Behat, BackstopJS, Pa11y, Newman and Unlighthouse.
+Aljibe allows you to run smoke tests against production environments using the provided testing tools: Behat, Playwright, BackstopJS, Pa11y, Newman and Unlighthouse.
 
 ### Database management with Adminer
 
