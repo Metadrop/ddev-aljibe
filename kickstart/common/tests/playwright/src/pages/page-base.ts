@@ -17,6 +17,8 @@ export class PageBase {
    * Expect the page title to contain the given text.
    */
   async expectTitleContains(text: string): Promise<void> {
+    // An empty text would match any title.
+    expect(text, 'expected title text').not.toBe('');
     const escaped = text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     await expect(this.page).toHaveTitle(new RegExp(escaped));
   }
