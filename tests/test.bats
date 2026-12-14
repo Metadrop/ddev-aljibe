@@ -335,6 +335,9 @@ check_recipe_unpack() {
   # Check if the expected services are running.
   check_services
 
+  # Standard on Drupal 11.5 points the front page to an admin-only page (403).
+  ddev drush cset -y system.site page.front /user/login
+
   # Check the project's homepage is accessible.
   check_project_homepage_is_browsable
   check_drupal_admin_access
