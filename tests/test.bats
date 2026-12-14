@@ -316,6 +316,8 @@ check_recipe_unpack() {
 
   # Install the add-on and restart ddev to apply changes.
   ddev add-on get "${DIR}"
+  # TEMPORARY: revert once ddev-aljibe-assistant PR #8 is released.
+  ddev add-on get https://github.com/omarlopesino/ddev-aljibe-assistant/tarball/refs/heads/feature/playwright-extension
   ddev restart -y
 
   # Run Assistant in automatic mode with standard profile.
