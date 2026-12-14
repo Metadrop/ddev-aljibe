@@ -79,6 +79,13 @@ assert_kickstart_copied() {
   assert_line "config --project-type=drupal11 --docroot=web"
 }
 
+@test "aljibe-kickstart points ddev-playwright to tests/playwright" {
+  run "${KICKSTART_CMD}" -y
+  assert_success
+  run cat "${DDEV_CALLS_LOG}"
+  assert_line "dotenv set .ddev/.env --playwright-test-dir=tests/playwright"
+}
+
 @test "aljibe-kickstart d10 copies d10 files into the project root" {
   run "${KICKSTART_CMD}" -y d10
   assert_success
