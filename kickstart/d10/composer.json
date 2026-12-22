@@ -57,6 +57,14 @@
             "phpro/grumphp": true,
             "phpstan/extension-installer": true,
             "tbachert/spi": true
+        },
+        "policy": {
+            "advisories": {
+                "ignore-id": {
+                    "PKSA-jny8-frgs-hf8q": "Wrong range in GHSA-pw57-w545-279f: SA-CORE-2026-011 does not affect Drupal 10. Remove once GitHub fixes it.",
+                    "PKSA-9h4x-gcnm-r4pg": "Same advisory, for drupal/core-utility. Remove once GitHub fixes it."
+                }
+            }
         }
     },
     "scripts": {
