@@ -50,3 +50,18 @@ setup() {
     done <<< "$output"
   done
 }
+
+# An advisory can only be ignored one by one and saying why: blocking stays on,
+# and no whole package or severity is ignored.
+@test "kickstart templates only ignore advisories by ID, with a reason" {
+  local version
+  for version in d10 d11; do
+    run jq -e '.config
+      | (has("audit") | not) and (.policy != false)
+        and ((.policy.advisories // {}) | type == "object"
+          and ((keys - ["ignore-id"]) == [])
+          and ((."ignore-id" // {}) | type == "object" and all(.[]; type == "string" and length > 0)))' \
+      "${DIR}/kickstart/${version}/composer.json"
+    assert_success
+  done
+}
