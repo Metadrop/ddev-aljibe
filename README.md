@@ -168,7 +168,7 @@ It needs the [Lullabot/ddev-playwright](https://github.com/Lullabot/ddev-playwri
 
 #### Running Playwright
 
-Build the web image with the browsers (only once):
+Build the web image with the browsers (only once). Skip this if you already installed them from the Aljibe assistant.
 
 ```bash
 ddev install-playwright

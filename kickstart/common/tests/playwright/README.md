@@ -31,7 +31,8 @@ environment by adding a project like `pro` with its own folder.
 
 The [`Lullabot/ddev-playwright`](https://github.com/Lullabot/ddev-playwright)
 add-on puts the browsers into the web image, matching the `@playwright/test`
-version in `package-lock.json`.
+version in `package-lock.json`. `ddev install-playwright` builds that image. Skip
+this if you already installed them from the Aljibe assistant.
 
 The `local` project needs an installed site, for example with `ddev setup` on a
 cloned project.
