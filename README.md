@@ -168,12 +168,16 @@ It needs the [Lullabot/ddev-playwright](https://github.com/Lullabot/ddev-playwri
 
 #### Running Playwright
 
-Build the web image with the browsers (only once) and install the site:
+Build the web image with the browsers (only once):
 
 ```bash
 ddev install-playwright
-ddev drush cex -y
-ddev setup --no-themes
+```
+
+The `local` environment also needs the site installed and `settings.php` including the settings of `@lullabot/playwright-drupal`. The Aljibe assistant, `ddev setup` and `ddev site-install` add that include; if the site was installed in another way, run:
+
+```bash
+ddev configure-playwright [site]
 ```
 
 Then run the tests:

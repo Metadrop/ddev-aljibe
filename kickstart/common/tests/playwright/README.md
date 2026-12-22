@@ -33,10 +33,12 @@ The [`Lullabot/ddev-playwright`](https://github.com/Lullabot/ddev-playwright)
 add-on puts the browsers into the web image, matching the `@playwright/test`
 version in `package-lock.json`.
 
+The `local` project needs an installed site, for example with `ddev setup` on a
+cloned project.
+
 ```bash
 ddev install-playwright                        # once: rebuild the web image with the browsers
-ddev drush cex -y
-ddev setup --no-themes
+ddev configure-playwright                      # once: add the per-test site settings to settings.php
 
 ddev playwright test                           # every project
 ddev playwright test --project=local           # DDEV, one Drupal site per test
@@ -85,7 +87,8 @@ ddev drush cset -y system.site page.front /user/login
    `sites/default/files`.
 
 `sites/default/settings.php` includes the package's `settings.playwright.php`,
-which does the routing. `ddev site-install` adds that include.
+which does the routing. `ddev configure-playwright [site]` adds that include,
+and so does `ddev site-install`.
 
 The template lives in memory, so `ddev restart` clears it. After changing the
 DDEV database, rebuild it:
