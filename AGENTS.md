@@ -30,6 +30,7 @@ The add-on uses a dependency installation system (`scripts/aljibe-install-depend
 - ddev-pa11y (accessibility testing)
 - ddev-unlighthouse (site quality audit)
 - ddev-newman (API testing)
+- ddev-playwright (end-to-end testing, only updated when already installed)
 - ddev-redis (caching - installed only if memcached not present)
 - ddev-aljibe-assistant (optional setup wizard)
 
@@ -120,11 +121,15 @@ The `site-install` command:
 - Sources `site-profiles` file to determine Drupal profile
 - Creates secondary databases for multisite automatically
 - Handles Redis and settings.local.php configuration
+- Includes the Playwright settings in settings.php when `tests/playwright/package.json` depends on `@lullabot/playwright-drupal`
 - Supports hooks: `pre_site_install`, `post_site_install`, `pre_site_install_config`, `post_site_install_config`, `pre_site_install_db`, `post_site_install_db`
 
 ### Testing Commands (in generated projects)
 
 ```bash
+# Playwright tests (tests/playwright), after `ddev install-playwright` once
+ddev playwright test --project=local|pro
+
 # Behat tests (folder must exist in tests/behat/)
 ddev behat [local|pro|other_folder] [behat_options]
 # Example: ddev behat local --profile=default
@@ -323,6 +328,7 @@ When fixing a bug in a command, add a unit test that fails without the fix and p
   - Optionally installs ddev-aljibe-assistant
 - `scripts/aljibe-install-dependencies.sh` - Dependency add-on management
   - Installs core add-ons: adminer, mkdocs, backstopjs, selenium, pa11y, unlighthouse, newman
+  - Updates playwright, only when already installed
   - Installs redis if memcached not present
   - On updates, only reinstalls already-installed add-ons
 - `site-profiles` - Drupal profile selection for site installations

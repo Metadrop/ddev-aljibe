@@ -7,3 +7,5 @@ phpunit.xml      # PHPUnit testing framework configuration
 composer.json    # Composer dependency management and project metadata
 composer.lock    # Composer lock file for consistent dependency versions
 drush/drush.yml  # Drush configuration file for command-line Drupal management
+Taskfile.yml     # Playwright tasks
+tests/playwright/playwright.config.ts # Playwright suite configuration

@@ -109,8 +109,9 @@ grumphp:
       autoload_file: ~
       configuration: ~
       force_patterns: []
+      # Excluded in phpstan.neon too; staged alone they leave nothing to analyse.
       ignore_patterns:
-        - '#web/sites/default/example\.settings\.local\.php#'
+        - '#web/sites/[^/]+/[^/]*settings[^/]*\.php$#'
       triggered_by: ['php', 'module', 'inc', 'theme', 'install']
       memory_limit: "-1"
       use_grumphp_paths: true
