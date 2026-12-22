@@ -49,13 +49,7 @@ if [ -n "$FILES_ARCHIVE" ]; then
 fi
 
 
-ENV='local'
-if [[ "$SITE" == *.* || "$SITE" == "self" ]]; then
-  SITE_ALIAS=$SITE
-else
-  SITE_ALIAS=$SITE.$ENV
-fi
-
+SITE_ALIAS=$(get_site_alias "$SITE")
 
 
 DRUPAL_PROFILE=""
@@ -69,9 +63,8 @@ fi
 cd "$DDEV_APPROOT" || exit 1
 
 ## Refuse remote aliases before touching any database: sql:drop on a remote
-## alias would drop the remote database. `drush sa` does not bootstrap Drupal,
-## so it is safe to run before the drop below.
-if ddev drush sa --fields=host "@${SITE_ALIAS}" | grep -q "host:"; then
+## alias would drop the remote database.
+if is_remote_alias "${SITE_ALIAS}"; then
   echo "Error: the provided drush alias '@${SITE_ALIAS}' seems a remote alias and this command only works with local environments."
   exit 1
 fi
@@ -127,19 +120,7 @@ if [ -f "${DDEV_DOCROOT}/sites/default/settings.ddev.redis.php" ]; then
   fi
 fi
 
-# Route Playwright tests to their own SQLite site. Appended so it comes after
-# DDEV's settings.ddev.php include, which would override its database settings.
-if grep -qs '"@lullabot/playwright-drupal"' tests/playwright/package.json; then
-  SETTINGS_FILE_NAME="${DDEV_DOCROOT}/${SITE_PATH}/settings.php"
-  grep -qF 'settings.playwright.php' "$SETTINGS_FILE_NAME" || cat >> "$SETTINGS_FILE_NAME" <<'PHP'
-
-// Per-test SQLite sites for Playwright (@lullabot/playwright-drupal).
-$playwright_settings = getenv('DDEV_APPROOT') . '/tests/playwright/node_modules/@lullabot/playwright-drupal/settings/settings.playwright.php';
-if (getenv('IS_DDEV_PROJECT') == 'true' && file_exists($playwright_settings)) {
-  include $playwright_settings;
-}
-PHP
-fi
+configure_playwright_settings "${SITE_PATH}"
 
 if [ -f "${DDEV_DOCROOT}/${SITE_PATH}/example.settings.local.php" ]; then
   cp "${DDEV_DOCROOT}/${SITE_PATH}/example.settings.local.php" "${DDEV_DOCROOT}/${SITE_PATH}/settings.local.php"

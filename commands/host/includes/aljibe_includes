@@ -197,3 +197,55 @@ get_database_name() {
     echo "db_${SITE_NAME}"
   fi
 }
+
+## Get the drush alias of a site: names without a dot get the '.local' suffix.
+##   $1: site name or alias ('self' is kept as is)
+get_site_alias() {
+  if [[ "$1" == *.* || "$1" == "self" ]]; then
+    echo "$1"
+  else
+    echo "$1.local"
+  fi
+}
+
+## Check if a drush alias points to a remote site. `drush sa` does not bootstrap
+## Drupal, so it is safe to run before anything touches the site.
+##   $1: site alias
+is_remote_alias() {
+  ddev drush sa --fields=host "@$1" | grep -q "host:"
+}
+
+## Route Playwright tests of a site to their own SQLite database, from the
+## project root. Appended so it comes after DDEV's settings.ddev.php include,
+## which would override its database settings.
+##   $1: site folder, such as sites/default
+configure_playwright_settings() {
+  local settings_file="${DDEV_DOCROOT}/$1/settings.php"
+
+  if ! grep -qs '"@lullabot/playwright-drupal"' tests/playwright/package.json; then
+    echo "Playwright settings not needed: tests/playwright/package.json does not depend on @lullabot/playwright-drupal."
+    return 0
+  fi
+
+  if [ ! -f "$settings_file" ]; then
+    echo "Error: ${settings_file} does not exist, so the Playwright settings cannot be included." >&2
+    return 1
+  fi
+
+  if grep -qF 'settings.playwright.php' "$settings_file"; then
+    echo "${settings_file} already includes the Playwright settings."
+    return 0
+  fi
+
+  # Drupal leaves the file read-only after installing.
+  chmod u+w "$settings_file" || return 1
+  cat >> "$settings_file" <<'PHP' || return 1
+
+// Per-test SQLite sites for Playwright (@lullabot/playwright-drupal).
+$playwright_settings = getenv('DDEV_APPROOT') . '/tests/playwright/node_modules/@lullabot/playwright-drupal/settings/settings.playwright.php';
+if (getenv('IS_DDEV_PROJECT') == 'true' && file_exists($playwright_settings)) {
+  include $playwright_settings;
+}
+PHP
+  echo "Playwright settings included in ${settings_file}."
+}
