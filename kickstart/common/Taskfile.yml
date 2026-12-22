@@ -26,7 +26,7 @@ tasks:
         # Without settings.playwright.php Drupal stays on the DDEV database, and
         # the tests would write to it.
         if [ "$(drush status --field=db-driver 2>/dev/null)" != "sqlite" ]; then
-          echo "Drupal is not using SQLite: settings.php does not include settings.playwright.php. 'ddev setup' adds it." >&2
+          echo "Drupal is not using SQLite: settings.php does not include settings.playwright.php. 'ddev configure-playwright' adds it." >&2
           rm -f /tmp/sqlite/.ht.sqlite
           exit 1
         fi

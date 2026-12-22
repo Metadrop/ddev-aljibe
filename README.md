@@ -168,12 +168,16 @@ It needs the [Lullabot/ddev-playwright](https://github.com/Lullabot/ddev-playwri
 
 #### Running Playwright
 
-Build the web image with the browsers (only once) and install the site:
+Build the web image with the browsers (only once). Skip this if you already installed them from the Aljibe assistant.
 
 ```bash
 ddev install-playwright
-ddev drush cex -y
-ddev setup --no-themes
+```
+
+The `local` environment also needs the site installed and `settings.php` including the settings of `@lullabot/playwright-drupal`. The Aljibe assistant, `ddev setup` and `ddev site-install` add that include; if the site was installed in another way, run:
+
+```bash
+ddev configure-playwright [site]
 ```
 
 Then run the tests:
@@ -190,7 +194,7 @@ To run the `pro` tests against another site, pass `BASE_URL` inside the web cont
 ddev exec -d /var/www/html/tests/playwright 'BASE_URL=https://example.com npx playwright test --project=pro'
 ```
 
-The `local` project needs a home page that returns 200 to anonymous users: `@lullabot/playwright-drupal` checks `/` before every local test. Minimal meets this (its home page is the login form). Standard on Drupal 11.5 does not, because its home page is `/admin/welcome`, which only administrators can see. Point it to a public page, for example:
+The `local` project needs a home page that returns 200 to anonymous users: `@lullabot/playwright-drupal` checks `/` before every local test. Minimal meets this (its home page is the login form). Standard on Drupal 11.5 does not, because its home page is `/admin/welcome`, which only administrators can see. The Aljibe assistant already sets `/user/login` as the home page; for a site installed in another way, point it to a public page, for example:
 
 ```bash
 ddev drush cset -y system.site page.front /user/login

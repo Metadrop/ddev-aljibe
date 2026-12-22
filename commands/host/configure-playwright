@@ -1,0 +1,31 @@
+#!/bin/bash
+#ddev-generated
+## Description: Configure a site's settings.php for the Playwright tests
+## Usage: configure-playwright [site]
+## Example: ddev configure-playwright
+## Example: ddev configure-playwright secondary
+
+set -e
+
+# shellcheck source=includes/aljibe_includes
+source "$(dirname "$0")/includes/aljibe_includes"
+
+## Project must be running to run this command
+star_project
+
+SITE=${1:-'self'}
+SITE_ALIAS=$(get_site_alias "$SITE")
+
+cd "$DDEV_APPROOT" || exit 1
+
+if is_remote_alias "${SITE_ALIAS}"; then
+  echo "Error: the provided drush alias '@${SITE_ALIAS}' seems a remote alias and this command only works with local environments." >&2
+  exit 1
+fi
+
+if ! SITE_PATH=$(ddev drush "@${SITE_ALIAS}" status --field=site) || [ -z "$SITE_PATH" ]; then
+  echo "Error: could not get the site folder of '@${SITE_ALIAS}'." >&2
+  exit 1
+fi
+
+configure_playwright_settings "${SITE_PATH}"

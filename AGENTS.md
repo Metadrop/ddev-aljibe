@@ -62,6 +62,7 @@ Commands are organized in subdirectories by execution context:
   - `setup` - Main orchestration command for environment setup and site installation
   - `site-install` - Installs individual sites from config or database dumps (optionally with a files archive)
   - `site-install-from-db` - Deprecated wrapper around `site-install`
+  - `configure-playwright` - Includes the Playwright settings in a site's settings.php
   - `aljibe-config` - Reads configuration from aljibe.yaml using yq
   - `aljibe-kickstart` - Copies the kickstart files into the project root
   - `all-sites-drush` - Executes drush commands across all defined sites
@@ -121,7 +122,8 @@ The `site-install` command:
 - Sources `site-profiles` file to determine Drupal profile
 - Creates secondary databases for multisite automatically
 - Handles Redis and settings.local.php configuration
-- Includes the Playwright settings in settings.php when `tests/playwright/package.json` depends on `@lullabot/playwright-drupal`
+- Includes the Playwright settings in settings.php when `tests/playwright/package.json` depends on `@lullabot/playwright-drupal` (`ddev configure-playwright [site]` does only this, without touching the database)
+- Deletes the Playwright SQLite template (`/tmp/sqlite/.ht.sqlite`, web container) under the same condition, so the next local test run rebuilds it
 - Supports hooks: `pre_site_install`, `post_site_install`, `pre_site_install_config`, `post_site_install_config`, `pre_site_install_db`, `post_site_install_db`
 
 ### Testing Commands (in generated projects)
@@ -298,7 +300,7 @@ When fixing a bug in a command, add a unit test that fails without the fix and p
 ### Bash Helper Functions
 - Add reusable bash functions to `commands/host/includes/aljibe_includes`
 - Source the file in commands: `source "$(dirname "$0")/includes/aljibe_includes"`
-- Common functions: `star_project()`, `run_hooks()`, `run_commands()`, `get_all_installable_sites()`, `install_sites_parallel()`, `get_database_name()`
+- Common functions: `star_project()`, `run_hooks()`, `run_commands()`, `get_all_installable_sites()`, `install_sites_parallel()`, `get_database_name()`, `get_site_alias()`, `is_remote_alias()`, `has_playwright_suite()`, `configure_playwright_settings()`
 
 ## Key Files for Understanding
 

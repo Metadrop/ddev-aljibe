@@ -31,12 +31,15 @@ environment by adding a project like `pro` with its own folder.
 
 The [`Lullabot/ddev-playwright`](https://github.com/Lullabot/ddev-playwright)
 add-on puts the browsers into the web image, matching the `@playwright/test`
-version in `package-lock.json`.
+version in `package-lock.json`. `ddev install-playwright` builds that image. Skip
+this if you already installed them from the Aljibe assistant.
+
+The `local` project needs an installed site, for example with `ddev setup` on a
+cloned project.
 
 ```bash
 ddev install-playwright                        # once: rebuild the web image with the browsers
-ddev drush cex -y
-ddev setup --no-themes
+ddev configure-playwright                      # once: add the per-test site settings to settings.php
 
 ddev playwright test                           # every project
 ddev playwright test --project=local           # DDEV, one Drupal site per test
@@ -67,7 +70,8 @@ The `local` project needs a home page that returns 200 to anonymous users:
 `@lullabot/playwright-drupal` checks `/` before every local test. Minimal meets
 this (its home page is the login form). Standard on Drupal 11.5 does not,
 because its home page is `/admin/welcome`, which only administrators can see.
-Point it to a public page, for example:
+The Aljibe assistant already sets `/user/login` as the home page; for a site
+installed in another way, point it to a public page, for example:
 
 ```bash
 ddev drush cset -y system.site page.front /user/login
@@ -85,10 +89,12 @@ ddev drush cset -y system.site page.front /user/login
    `sites/default/files`.
 
 `sites/default/settings.php` includes the package's `settings.playwright.php`,
-which does the routing. `ddev site-install` adds that include.
+which does the routing. `ddev configure-playwright [site]` adds that include,
+and so does `ddev site-install`.
 
-The template lives in memory, so `ddev restart` clears it. After changing the
-DDEV database, rebuild it:
+The template lives in memory, so `ddev restart` clears it. `ddev site-install`,
+and so `ddev setup`, delete it too. After changing the DDEV database in another
+way, such as `drush si`, `drush cim` or `ddev import-db`, delete it yourself:
 
 ```bash
 ddev exec rm /tmp/sqlite/.ht.sqlite   # the next local run rebuilds it
