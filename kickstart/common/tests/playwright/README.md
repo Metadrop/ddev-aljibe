@@ -90,8 +90,9 @@ ddev drush cset -y system.site page.front /user/login
 which does the routing. `ddev configure-playwright [site]` adds that include,
 and so does `ddev site-install`.
 
-The template lives in memory, so `ddev restart` clears it. After changing the
-DDEV database, rebuild it:
+The template lives in memory, so `ddev restart` clears it. `ddev site-install`,
+and so `ddev setup`, delete it too. After changing the DDEV database in another
+way, such as `drush si`, `drush cim` or `ddev import-db`, delete it yourself:
 
 ```bash
 ddev exec rm /tmp/sqlite/.ht.sqlite   # the next local run rebuilds it
