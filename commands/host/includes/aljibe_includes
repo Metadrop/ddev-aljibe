@@ -215,6 +215,11 @@ is_remote_alias() {
   ddev drush sa --fields=host "@$1" | grep -q "host:"
 }
 
+## Check, from the project root, if the project has a playwright-drupal suite.
+has_playwright_suite() {
+  grep -qs '"@lullabot/playwright-drupal"' tests/playwright/package.json
+}
+
 ## Route Playwright tests of a site to their own SQLite database, from the
 ## project root. Appended so it comes after DDEV's settings.ddev.php include,
 ## which would override its database settings.
@@ -222,7 +227,7 @@ is_remote_alias() {
 configure_playwright_settings() {
   local settings_file="${DDEV_DOCROOT}/$1/settings.php"
 
-  if ! grep -qs '"@lullabot/playwright-drupal"' tests/playwright/package.json; then
+  if ! has_playwright_suite; then
     echo "Playwright settings not needed: tests/playwright/package.json does not depend on @lullabot/playwright-drupal."
     return 0
   fi

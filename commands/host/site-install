@@ -69,6 +69,12 @@ if is_remote_alias "${SITE_ALIAS}"; then
   exit 1
 fi
 
+# The Playwright SQLite template is only built when missing, and from now on it
+# is stale.
+if has_playwright_suite; then
+  ddev exec rm -f /tmp/sqlite/.ht.sqlite
+fi
+
 echo -e "\nDropping existing database (if any)"
 ddev_drush sql:drop -y || true
 

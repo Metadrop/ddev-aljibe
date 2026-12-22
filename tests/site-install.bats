@@ -254,3 +254,49 @@ install_default_site_stub() {
   run diff settings.php.orig web/sites/default/settings.php
   assert_success
 }
+
+PLAYWRIGHT_TEMPLATE_REMOVAL="exec rm -f /tmp/sqlite/.ht.sqlite"
+
+playwright_suite() {
+  mkdir -p tests/playwright
+  echo "{\"devDependencies\": {\"$1\": \"~1.0.0\"}}" > tests/playwright/package.json
+}
+
+@test "site-install deletes the Playwright SQLite template before dropping the database" {
+  install_default_site_stub
+  playwright_suite @lullabot/playwright-drupal
+  echo "-- dump" > dump.sql
+
+  local db_file
+  for db_file in '' dump.sql; do
+    : > "${DDEV_CALLS_LOG}"
+    run "${SITE_INSTALL_CMD}" self ${db_file:+"$db_file"}
+    assert_success
+    run grep -E "^${PLAYWRIGHT_TEMPLATE_REMOVAL}$|sql:drop" "${DDEV_CALLS_LOG}"
+    assert_output "${PLAYWRIGHT_TEMPLATE_REMOVAL}
+drush @self sql:drop -y"
+  done
+}
+
+@test "site-install deletes no SQLite template without a playwright-drupal suite" {
+  install_default_site_stub
+
+  run "${SITE_INSTALL_CMD}"
+  assert_success
+  playwright_suite @playwright/test
+  run "${SITE_INSTALL_CMD}"
+  assert_success
+
+  run cat "${DDEV_CALLS_LOG}"
+  refute_line "${PLAYWRIGHT_TEMPLATE_REMOVAL}"
+}
+
+@test "site-install keeps the Playwright SQLite template with a remote alias" {
+  playwright_suite @lullabot/playwright-drupal
+
+  run "${SITE_INSTALL_CMD}" remote.prod
+  assert_failure
+
+  run cat "${DDEV_CALLS_LOG}"
+  refute_line "${PLAYWRIGHT_TEMPLATE_REMOVAL}"
+}
